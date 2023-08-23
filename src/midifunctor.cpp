@@ -75,13 +75,32 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayer(Layer *layer)
     return FUNCTOR_CONTINUE;
 }
 
+double getCurrentTempo(double qstamp, const std::vector<Tempo *> &m_tempoChanges, double prev_tempo)
+{
+    double tempo = prev_tempo;
+    for (auto &tempoChange : m_tempoChanges) {
+        double tempoChangeQStamp = tempoChange->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() / (DUR_MAX / DURATION_4);
+        if (tempoChangeQStamp > qstamp) {
+            break;
+        }
+        if (tempoChange->HasMidiBpm()) {
+            tempo = tempoChange->GetMidiBpm();
+        }
+        else if (tempoChange->HasMm()) {
+            tempo = Tempo::CalcTempo(tempoChange);
+        }
+    }
+    return tempo;
+}
+
 FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement)
 {
     if (layerElement->IsScoreDefElement()) return FUNCTOR_SIBLINGS;
-
     LayerElement *element = layerElement->ThisOrSameasLink();
 
     double incrementScoreTime;
+
+    double NEW_currentTempo = getCurrentTempo(m_currentScoreTime, m_tempoChanges, m_currentTempo);
 
     if (element->Is(REST) || element->Is(SPACE)) {
         incrementScoreTime = element->GetAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
@@ -89,14 +108,14 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
         // For rests to be possibly added to the timemap
         if (element->Is(REST)) {
             Rest *rest = vrv_cast<Rest *>(element);
-            double realTimeIncrementSeconds = incrementScoreTime * 60.0 / m_currentTempo;
+            double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
             rest->SetScoreTimeOnset(m_currentScoreTime);
             rest->SetRealTimeOnsetSeconds(m_currentRealTimeSeconds);
             rest->SetScoreTimeOffset(m_currentScoreTime + incrementScoreTime);
             rest->SetRealTimeOffsetSeconds(m_currentRealTimeSeconds + realTimeIncrementSeconds);
         }
         m_currentScoreTime += incrementScoreTime;
-        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / m_currentTempo;
+        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / NEW_currentTempo;
     }
     else if (element->Is(NOTE)) {
         Note *note = vrv_cast<Note *>(element);
@@ -120,7 +139,10 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
             incrementScoreTime = note->GetAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
         }
         incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
-        double realTimeIncrementSeconds = incrementScoreTime * 60.0 / m_currentTempo;
+        double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
+        std::cout << "[-] InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
+        std::cout << "Current Tempo: " << NEW_currentTempo << std::endl;
+        std::cout << "[-] End InitOnsetOffsetFunctor::VisitLayerElement\n" << std::endl;
 
         // LogDebug("Note Alignment Duration %f - Dur %d - Diatonic Pitch %d - Track %d", GetAlignmentDuration(),
         // note->GetNoteOrChordDur(element), note->GetDiatonicPitch(), *midiTrack);
@@ -149,22 +171,23 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
         incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
         rpt->SetScoreTimeOnset(m_currentScoreTime);
         m_currentScoreTime += incrementScoreTime;
-        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / m_currentTempo;
+        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / NEW_currentTempo;
     }
     else if (layerElement->Is({ BEAM, LIGATURE, FTREM, TUPLET }) && layerElement->HasSameasLink()) {
         incrementScoreTime
             = layerElement->GetSameAsContentAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
         incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
         m_currentScoreTime += incrementScoreTime;
-        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / m_currentTempo;
+        m_currentRealTimeSeconds += incrementScoreTime * 60.0 / NEW_currentTempo;
     }
-
+    m_currentTempo = NEW_currentTempo;
     return FUNCTOR_CONTINUE;
 }
 
 FunctorCode InitOnsetOffsetFunctor::VisitMeasure(Measure *measure)
 {
     m_currentTempo = measure->GetCurrentTempo();
+    m_tempoChanges = measure->GetTempoChanges();
 
     return FUNCTOR_CONTINUE;
 }
@@ -219,6 +242,9 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitLayerElement(LayerElement *layer
 
 FunctorCode InitMaxMeasureDurationFunctor::VisitMeasure(Measure *measure)
 {
+    m_lastTempoChangeQStamp = 0;
+    m_currentMeasure = measure;
+
     measure->ClearScoreTimeOffset();
     measure->AddScoreTimeOffset(m_currentScoreTime);
 
@@ -236,8 +262,19 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitMeasureEnd(Measure *measure)
     const double scoreTimeIncrement
         = measure->m_measureAligner.GetRightAlignment()->GetTime() * m_multiRestFactor * DURATION_4 / DUR_MAX;
     m_currentScoreTime += scoreTimeIncrement;
-    m_currentRealTimeSeconds += scoreTimeIncrement * 60.0 / tempo;
+    m_currentRealTimeSeconds += (scoreTimeIncrement - m_lastTempoChangeQStamp) * 60.0 / tempo;
+    m_lastTempoChangeQStamp = 0;
     m_multiRestFactor = 1;
+
+
+    // DEBUG: Print ALL details of this class
+    std::cout << "[*] InitMaxMeasureDurationFunctor::VisitMeasureEnd" << std::endl;
+    std::cout << "Current Tempo: " << m_currentTempo << std::endl;
+    std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
+    std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
+    std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
+    std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
+    std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitMeasureEnd\n" << std::endl;
 
     return FUNCTOR_CONTINUE;
 }
@@ -262,6 +299,22 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitTempo(Tempo *tempo)
     else if (tempo->HasMm()) {
         m_currentTempo = Tempo::CalcTempo(tempo);
     }
+
+    // DEBUG: Print ALL details of this class
+    std::cout << "[*] InitMaxMeasureDurationFunctor::VisitTempo" << std::endl;
+    std::cout << "Current Tempo: " << m_currentTempo << std::endl;
+    std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
+    std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
+    std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
+    std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
+    if (m_currentMeasure)
+        m_currentMeasure->AddTempoChange(tempo);
+    float qstamp_relative_to_measure_start = tempo->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() * m_multiRestFactor * DURATION_4 / DUR_MAX;
+    m_currentRealTimeSeconds += (qstamp_relative_to_measure_start - m_lastTempoChangeQStamp) * 60.0 / m_lastTempo;
+    m_lastTempoChangeQStamp = qstamp_relative_to_measure_start;
+    m_lastTempo = m_currentTempo;
+    std::cout << "Tempo Change QStamp: " << qstamp_relative_to_measure_start << std::endl;
+    std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitTempo\n" << std::endl;
 
     return FUNCTOR_CONTINUE;
 }
@@ -551,12 +604,27 @@ FunctorCode GenerateMIDIFunctor::VisitLayerElement(const LayerElement *layerElem
 
 FunctorCode GenerateMIDIFunctor::VisitMeasure(const Measure *measure)
 {
+    // TODO: Possible only add tempo changes if they are not already in the MIDI file
+    
     // Here we need to update the m_totalTime from the starting time of the measure.
     m_totalTime = measure->GetLastTimeOffset();
-
-    if (measure->GetCurrentTempo() != m_currentTempo) {
+    std::vector<Tempo *> tempoChanges = measure->GetTempoChanges();
+    std::cout << "Measure has " << tempoChanges.size() << " tempo changes." << std::endl;
+    if (tempoChanges.size() > 0) {
         m_currentTempo = measure->GetCurrentTempo();
-        m_midiFile->addTempo(0, m_totalTime * m_midiFile->getTPQ(), m_currentTempo);
+        for (const auto &tempoChange : tempoChanges) {
+            double tempo = 0;
+            if (tempoChange->HasMidiBpm()) {
+                tempo = tempoChange->GetMidiBpm();
+            }
+            else if (tempoChange->HasMm()) {
+                tempo = Tempo::CalcTempo(tempoChange);
+            }
+            double tempoQStamp = tempoChange->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() / (DUR_MAX / DURATION_4);
+            tempoQStamp += m_totalTime;
+            if (tempo > 0)
+                m_midiFile->addTempo(0, tempoQStamp * m_midiFile->getTPQ(), tempo);
+        }
     }
 
     return FUNCTOR_CONTINUE;
@@ -939,6 +1007,13 @@ void GenerateTimemapFunctor::AddTimemapEntry(const Object *object)
 
         double realTimeEnd = round(m_realTimeOffsetMilliseconds + interface->GetRealTimeOffsetMilliseconds());
         double scoreTimeEnd = m_scoreTimeOffset + interface->GetScoreTimeOffset();
+
+        // DEBUG:
+        std::cout << "[*] realTimeStart: " << realTimeStart << "\n";
+        std::cout << "realTimeEnd: " << realTimeEnd << "\n";
+        std::cout << "scoreTimeStart: " << scoreTimeStart << "\n";
+        std::cout << "scoreTimeEnd: " << scoreTimeEnd << "\n";
+        std::cout << "[*]\n" << std::endl;
 
         bool isRest = (object->Is(REST));
 

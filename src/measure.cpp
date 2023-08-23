@@ -65,6 +65,8 @@ Measure::Measure(bool measureMusic, int logMeasureNb)
     , AttPointing()
     , AttTyped()
 {
+    // std::cout << "[*] Entered fn: Measure::Measure(bool measureMusic, int logMeasureNb): Object(MEASURE, \"measure-\"), AttBarring(), AttCoordX1(), AttCoordX2(), AttMeasureLog(), AttMeterConformanceBar(), AttNNumberLike(), AttPointing(), AttTyped()" << std::endl;
+
     this->RegisterAttClass(ATT_BARRING);
     this->RegisterAttClass(ATT_COORDX1);
     this->RegisterAttClass(ATT_COORDX2);
@@ -98,12 +100,16 @@ Measure::Measure(bool measureMusic, int logMeasureNb)
 
 Measure::~Measure()
 {
+    // std::cout << "[*] Entered fn: Measure::~Measure()" << std::endl;
+
     // We need to delete own objects
     this->Reset();
 }
 
 void Measure::CloneReset()
 {
+    // std::cout << "[*] Entered fn: void Measure::CloneReset()" << std::endl;
+
     Object::CloneReset();
 
     m_measureAligner.Reset();
@@ -120,6 +126,8 @@ void Measure::CloneReset()
 
 void Measure::Reset()
 {
+    // std::cout << "[*] Entered fn: void Measure::Reset()" << std::endl;
+
     Object::Reset();
     this->ResetCoordX1();
     this->ResetCoordX2();
@@ -161,6 +169,8 @@ void Measure::Reset()
 
 bool Measure::IsSupportedChild(Object *child)
 {
+    // std::cout << "[*] Entered fn: bool Measure::IsSupportedChild(Object *child)" << std::endl;
+
     if (child->IsControlElement()) {
         assert(dynamic_cast<ControlElement *>(child));
     }
@@ -184,6 +194,8 @@ bool Measure::IsSupportedChild(Object *child)
 
 void Measure::AddChildBack(Object *child)
 {
+    // std::cout << "[*] Entered fn: void Measure::AddChildBack(Object *child)" << std::endl;
+
     if (!this->IsSupportedChild(child)) {
         LogError("Adding '%s' to a '%s'", child->GetClassName().c_str(), this->GetClassName().c_str());
         return;
@@ -210,6 +222,8 @@ void Measure::AddChildBack(Object *child)
 
 int Measure::GetDrawingX() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetDrawingX() const" << std::endl;
+
     if (!this->IsMeasuredMusic()) {
         const System *system = vrv_cast<const System *>(this->GetFirstAncestor(SYSTEM));
         assert(system);
@@ -230,18 +244,24 @@ int Measure::GetDrawingX() const
 
 void Measure::ResetCachedDrawingX() const
 {
+    // std::cout << "[*] Entered fn: void Measure::ResetCachedDrawingX() const" << std::endl;
+
     Object::ResetCachedDrawingX();
     m_timestampAligner.ResetCachedDrawingX();
 }
 
 void Measure::SetDrawingXRel(int drawingXRel)
 {
+    // std::cout << "[*] Entered fn: void Measure::SetDrawingXRel(int drawingXRel)" << std::endl;
+
     this->ResetCachedDrawingX();
     m_drawingXRel = drawingXRel;
 }
 
 void Measure::CacheXRel(bool restore)
 {
+    // std::cout << "[*] Entered fn: void Measure::CacheXRel(bool restore)" << std::endl;
+
     if (restore) {
         m_drawingXRel = m_cachedXRel;
     }
@@ -254,18 +274,24 @@ void Measure::CacheXRel(bool restore)
 
 bool Measure::IsFirstInSystem() const
 {
+    // std::cout << "[*] Entered fn: bool Measure::IsFirstInSystem() const" << std::endl;
+
     assert(this->GetParent());
     return (this->GetParent()->GetFirst(MEASURE) == this);
 }
 
 bool Measure::IsLastInSystem() const
 {
+    // std::cout << "[*] Entered fn: bool Measure::IsLastInSystem() const" << std::endl;
+
     assert(this->GetParent());
     return (this->GetParent()->GetLast(MEASURE) == this);
 }
 
 int Measure::GetLeftBarLineXRel() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetLeftBarLineXRel() const" << std::endl;
+
     if (m_measureAligner.GetLeftBarLineAlignment()) {
         return m_measureAligner.GetLeftBarLineAlignment()->GetXRel();
     }
@@ -274,6 +300,8 @@ int Measure::GetLeftBarLineXRel() const
 
 int Measure::GetLeftBarLineLeft() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetLeftBarLineLeft() const" << std::endl;
+
     int x = this->GetLeftBarLineXRel();
     if (m_leftBarLine.HasSelfBB()) {
         x += m_leftBarLine.GetContentX1();
@@ -283,6 +311,8 @@ int Measure::GetLeftBarLineLeft() const
 
 int Measure::GetLeftBarLineRight() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetLeftBarLineRight() const" << std::endl;
+
     int x = this->GetLeftBarLineXRel();
     if (m_leftBarLine.HasSelfBB()) {
         x += m_leftBarLine.GetContentX2();
@@ -292,6 +322,8 @@ int Measure::GetLeftBarLineRight() const
 
 int Measure::GetRightBarLineXRel() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetRightBarLineXRel() const" << std::endl;
+
     if (m_measureAligner.GetRightBarLineAlignment()) {
         return m_measureAligner.GetRightBarLineAlignment()->GetXRel();
     }
@@ -300,6 +332,8 @@ int Measure::GetRightBarLineXRel() const
 
 int Measure::CalculateRightBarLineWidth(const Doc *doc, int staffSize) const
 {
+    // std::cout << "[*] Entered fn: int Measure::CalculateRightBarLineWidth(const Doc *doc, int staffSize) const" << std::endl;
+
     const BarLine *barline = this->GetRightBarLine();
     if (!barline) return 0;
 
@@ -332,6 +366,8 @@ int Measure::CalculateRightBarLineWidth(const Doc *doc, int staffSize) const
 
 int Measure::GetRightBarLineLeft() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetRightBarLineLeft() const" << std::endl;
+
     int x = this->GetRightBarLineXRel();
     if (m_rightBarLine.HasSelfBB()) {
         x += m_rightBarLine.GetContentX1();
@@ -341,6 +377,8 @@ int Measure::GetRightBarLineLeft() const
 
 int Measure::GetRightBarLineRight() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetRightBarLineRight() const" << std::endl;
+
     int x = this->GetRightBarLineXRel();
     if (m_rightBarLine.HasSelfBB()) {
         x += m_rightBarLine.GetContentX2();
@@ -350,6 +388,8 @@ int Measure::GetRightBarLineRight() const
 
 int Measure::GetWidth() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetWidth() const" << std::endl;
+
     if (!this->IsMeasuredMusic()) {
         const System *system = vrv_cast<const System *>(this->GetFirstAncestor(SYSTEM));
         assert(system);
@@ -369,16 +409,22 @@ int Measure::GetWidth() const
 
 int Measure::GetInnerWidth() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetInnerWidth() const" << std::endl;
+
     return (this->GetRightBarLineLeft() - this->GetLeftBarLineRight());
 }
 
 int Measure::GetInnerCenterX() const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetInnerCenterX() const" << std::endl;
+
     return (this->GetDrawingX() + this->GetLeftBarLineRight() + this->GetInnerWidth() / 2);
 }
 
 int Measure::GetDrawingOverflow()
 {
+    // std::cout << "[*] Entered fn: int Measure::GetDrawingOverflow()" << std::endl;
+
     AdjustXOverflowFunctor adjustXOverflow(0);
     System *system = vrv_cast<System *>(this->GetFirstAncestor(SYSTEM));
     assert(system);
@@ -396,6 +442,8 @@ int Measure::GetDrawingOverflow()
 
 int Measure::GetSectionRestartShift(const Doc *doc) const
 {
+    // std::cout << "[*] Entered fn: int Measure::GetSectionRestartShift(const Doc *doc) const" << std::endl;
+
     if (this->IsFirstInSystem()) {
         return 0;
     }
@@ -406,6 +454,8 @@ int Measure::GetSectionRestartShift(const Doc *doc) const
 
 void Measure::SetDrawingScoreDef(ScoreDef *drawingScoreDef)
 {
+    // std::cout << "[*] Entered fn: void Measure::SetDrawingScoreDef(ScoreDef *drawingScoreDef)" << std::endl;
+
     assert(!m_drawingScoreDef); // We should always call ResetDrawingScoreDef before
 
     m_drawingScoreDef = new ScoreDef();
@@ -414,6 +464,8 @@ void Measure::SetDrawingScoreDef(ScoreDef *drawingScoreDef)
 
 void Measure::ResetDrawingScoreDef()
 {
+    // std::cout << "[*] Entered fn: void Measure::ResetDrawingScoreDef()" << std::endl;
+
     if (m_drawingScoreDef) {
         delete m_drawingScoreDef;
         m_drawingScoreDef = NULL;
@@ -422,6 +474,8 @@ void Measure::ResetDrawingScoreDef()
 
 std::vector<Staff *> Measure::GetFirstStaffGrpStaves(ScoreDef *scoreDef)
 {
+    // std::cout << "[*] Entered fn: std::vector<Staff *> Measure::GetFirstStaffGrpStaves(ScoreDef *scoreDef)" << std::endl;
+
     assert(scoreDef);
 
     std::vector<Staff *> staves;
@@ -452,11 +506,15 @@ std::vector<Staff *> Measure::GetFirstStaffGrpStaves(ScoreDef *scoreDef)
 
 Staff *Measure::GetTopVisibleStaff()
 {
+    // std::cout << "[*] Entered fn: Staff *Measure::GetTopVisibleStaff()" << std::endl;
+
     return const_cast<Staff *>(std::as_const(*this).GetTopVisibleStaff());
 }
 
 const Staff *Measure::GetTopVisibleStaff() const
 {
+    // std::cout << "[*] Entered fn: const Staff *Measure::GetTopVisibleStaff() const" << std::endl;
+
     const Staff *staff = NULL;
     ListOfConstObjects staves = this->FindAllDescendantsByType(STAFF, false);
     for (const Object *child : staves) {
@@ -472,11 +530,15 @@ const Staff *Measure::GetTopVisibleStaff() const
 
 Staff *Measure::GetBottomVisibleStaff()
 {
+    // std::cout << "[*] Entered fn: Staff *Measure::GetBottomVisibleStaff()" << std::endl;
+
     return const_cast<Staff *>(std::as_const(*this).GetBottomVisibleStaff());
 }
 
 const Staff *Measure::GetBottomVisibleStaff() const
 {
+    // std::cout << "[*] Entered fn: const Staff *Measure::GetBottomVisibleStaff() const" << std::endl;
+
     const Staff *bottomStaff = NULL;
     ListOfConstObjects staves = this->FindAllDescendantsByType(STAFF, false);
     for (const auto child : staves) {
@@ -492,6 +554,9 @@ const Staff *Measure::GetBottomVisibleStaff() const
 
 int Measure::EnclosesTime(int time) const
 {
+    //std::cout << "[*] Entered fn: int Measure::EnclosesTime(int time) const" << std::endl;
+
+    //TODO: Possible needs changing if implementing mid-measure tempo changes
     int repeat = 1;
     double timeDuration
         = m_measureAligner.GetRightAlignment()->GetTime() * DURATION_4 / DUR_MAX * 60.0 / m_currentTempo * 1000.0 + 0.5;
@@ -505,12 +570,16 @@ int Measure::EnclosesTime(int time) const
 
 double Measure::GetRealTimeOffsetMilliseconds(int repeat) const
 {
+    // std::cout << "[*] Entered fn: double Measure::GetRealTimeOffsetMilliseconds(int repeat) const" << std::endl;
+
     if ((repeat < 1) || repeat > (int)m_realTimeOffsetMilliseconds.size()) return 0;
     return m_realTimeOffsetMilliseconds.at(repeat - 1);
 }
 
 data_BARRENDITION Measure::GetDrawingLeftBarLineByStaffN(int staffN) const
 {
+    // std::cout << "[*] Entered fn: data_BARRENDITION Measure::GetDrawingLeftBarLineByStaffN(int staffN) const" << std::endl;
+
     auto elementIter = m_invisibleStaffBarlines.find(staffN);
     if (elementIter != m_invisibleStaffBarlines.end()) return elementIter->second.first;
     return this->GetDrawingLeftBarLine();
@@ -518,6 +587,8 @@ data_BARRENDITION Measure::GetDrawingLeftBarLineByStaffN(int staffN) const
 
 data_BARRENDITION Measure::GetDrawingRightBarLineByStaffN(int staffN) const
 {
+    // std::cout << "[*] Entered fn: data_BARRENDITION Measure::GetDrawingRightBarLineByStaffN(int staffN) const" << std::endl;
+
     auto elementIter = m_invisibleStaffBarlines.find(staffN);
     if (elementIter != m_invisibleStaffBarlines.end()) return elementIter->second.second;
     return this->GetDrawingRightBarLine();
@@ -525,6 +596,8 @@ data_BARRENDITION Measure::GetDrawingRightBarLineByStaffN(int staffN) const
 
 Measure::BarlineRenditionPair Measure::SelectDrawingBarLines(const Measure *previous) const
 {
+    // std::cout << "[*] Entered fn: Measure::BarlineRenditionPair Measure::SelectDrawingBarLines(const Measure *previous) const" << std::endl;
+
     // Barlines are stored in the map in the following format:
     // previous measure right -> current measure left -> expected barlines (previous, current)
     static std::map<data_BARRENDITION, std::map<data_BARRENDITION, BarlineRenditionPair>> drawingLines = {
@@ -590,6 +663,8 @@ Measure::BarlineRenditionPair Measure::SelectDrawingBarLines(const Measure *prev
 
 void Measure::SetDrawingBarLines(Measure *previous, int barlineDrawingFlags)
 {
+    // std::cout << "[*] Entered fn: void Measure::SetDrawingBarLines(Measure *previous, int barlineDrawingFlags)" << std::endl;
+
     // First set the right barline. If none then set a single one.
     data_BARRENDITION rightBarline = (this->HasRight()) ? this->GetRight() : BARRENDITION_single;
     this->SetDrawingRightBarLine(rightBarline);
@@ -660,6 +735,8 @@ void Measure::SetDrawingBarLines(Measure *previous, int barlineDrawingFlags)
 void Measure::SetInvisibleStaffBarlines(
     Measure *previous, ListOfObjects &currentInvisible, ListOfObjects &previousInvisible, int barlineDrawingFlags)
 {
+    // std::cout << "[*] Entered fn: void Measure::SetInvisibleStaffBarlines(Measure *previous, ListOfObjects &currentInvisible, ListOfObjects &previousInvisible, int barlineDrawingFlags)" << std::endl;
+
     if (!previous) return;
 
     // Process invisible staves in the current measure and set right barline values for previous measure
@@ -686,6 +763,8 @@ void Measure::SetInvisibleStaffBarlines(
 
 std::vector<std::pair<LayerElement *, LayerElement *>> Measure::GetInternalTieEndpoints()
 {
+    // std::cout << "[*] Entered fn: std::vector<std::pair<LayerElement *, LayerElement *>> Measure::GetInternalTieEndpoints()" << std::endl;
+
     ListOfObjects children = this->FindAllDescendantsByType(TIE);
 
     std::vector<std::pair<LayerElement *, LayerElement *>> endpoints;
@@ -708,21 +787,29 @@ std::vector<std::pair<LayerElement *, LayerElement *>> Measure::GetInternalTieEn
 
 FunctorCode Measure::Accept(Functor &functor)
 {
+    // std::cout << "[*] Entered fn: FunctorCode Measure::Accept(Functor &functor)" << std::endl;
+
     return functor.VisitMeasure(this);
 }
 
 FunctorCode Measure::Accept(ConstFunctor &functor) const
 {
+    // std::cout << "[*] Entered fn: FunctorCode Measure::Accept(ConstFunctor &functor) const" << std::endl;
+
     return functor.VisitMeasure(this);
 }
 
 FunctorCode Measure::AcceptEnd(Functor &functor)
 {
+    // std::cout << "[*] Entered fn: FunctorCode Measure::AcceptEnd(Functor &functor)" << std::endl;
+
     return functor.VisitMeasureEnd(this);
 }
 
 FunctorCode Measure::AcceptEnd(ConstFunctor &functor) const
 {
+    // std::cout << "[*] Entered fn: FunctorCode Measure::AcceptEnd(ConstFunctor &functor) const" << std::endl;
+
     return functor.VisitMeasureEnd(this);
 }
 

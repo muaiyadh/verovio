@@ -8,11 +8,14 @@
 #ifndef __VRV_MEASURE_H__
 #define __VRV_MEASURE_H__
 
+#include <iostream>
+
 #include "atts_cmn.h"
 #include "atts_shared.h"
 #include "barline.h"
 #include "horizontalaligner.h"
 #include "object.h"
+#include "tempo.h"
 
 namespace vrv {
 
@@ -327,6 +330,12 @@ public:
     ///@}
 
     /**
+     * Method for adding a Tempo.
+     */
+    void AddTempoChange(Tempo *tempo) { m_tempo.push_back(tempo); }
+    std::vector<Tempo *> GetTempoChanges() const { return m_tempo; }
+
+    /**
      * Return vector with tie endpoints for ties that start and end in current measure
      */
     std::vector<std::pair<LayerElement *, LayerElement *>> GetInternalTieEndpoints();
@@ -431,6 +440,7 @@ private:
      */
     std::vector<double> m_scoreTimeOffset;
     std::vector<double> m_realTimeOffsetMilliseconds;
+    std::vector<Tempo *> m_tempo;
     double m_currentTempo;
 
     std::map<int, BarlineRenditionPair> m_invisibleStaffBarlines;

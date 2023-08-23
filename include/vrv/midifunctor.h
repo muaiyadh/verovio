@@ -72,6 +72,8 @@ private:
     data_NOTATIONTYPE m_notationType;
     // The current tempo
     double m_currentTempo;
+    // Tempo changes
+    std::vector<Tempo *> m_tempoChanges;
 };
 
 //----------------------------------------------------------------------------
@@ -134,6 +136,12 @@ private:
     double m_tempoAdjustment;
     // The factor for multibar rests
     int m_multiRestFactor;
+    // The last Q stamp the tempo changed
+    double m_lastTempoChangeQStamp;
+    // The last tempo
+    double m_lastTempo;
+    // The measure we are currently processing
+    Measure *m_currentMeasure;
 };
 
 //----------------------------------------------------------------------------
