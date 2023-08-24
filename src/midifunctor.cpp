@@ -142,7 +142,7 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
         double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
         std::cout << "[-] InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
         std::cout << "Current Tempo: " << NEW_currentTempo << std::endl;
-        std::cout << "[-] End InitOnsetOffsetFunctor::VisitLayerElement\n" << std::endl;
+        std::cout << "[-] End InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
 
         // LogDebug("Note Alignment Duration %f - Dur %d - Diatonic Pitch %d - Track %d", GetAlignmentDuration(),
         // note->GetNoteOrChordDur(element), note->GetDiatonicPitch(), *midiTrack);
@@ -262,7 +262,12 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitMeasureEnd(Measure *measure)
     const double scoreTimeIncrement
         = measure->m_measureAligner.GetRightAlignment()->GetTime() * m_multiRestFactor * DURATION_4 / DUR_MAX;
     m_currentScoreTime += scoreTimeIncrement;
-    m_currentRealTimeSeconds += (scoreTimeIncrement - m_lastTempoChangeQStamp) * 60.0 / tempo;
+    if (tempo > 0)
+        m_currentRealTimeSeconds += (scoreTimeIncrement - m_lastTempoChangeQStamp) * 60.0 / tempo;
+    else
+        std::cout << "[-*!*-]\n[-*!*-]\n[-*!*-] WARNING: Tempo is 0.0\n[-*!*-]\n[-*!*-]\n[-*!*-]" << std::endl;
+    if (isnan(m_currentRealTimeSeconds))
+        m_currentRealTimeSeconds = 0.0;
     m_lastTempoChangeQStamp = 0;
     m_multiRestFactor = 1;
 
@@ -310,7 +315,8 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitTempo(Tempo *tempo)
     if (m_currentMeasure)
         m_currentMeasure->AddTempoChange(tempo);
     float qstamp_relative_to_measure_start = tempo->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() * m_multiRestFactor * DURATION_4 / DUR_MAX;
-    m_currentRealTimeSeconds += (qstamp_relative_to_measure_start - m_lastTempoChangeQStamp) * 60.0 / m_lastTempo;
+    if (m_lastTempo > 0)
+        m_currentRealTimeSeconds += (qstamp_relative_to_measure_start - m_lastTempoChangeQStamp) * 60.0 / m_lastTempo;
     m_lastTempoChangeQStamp = qstamp_relative_to_measure_start;
     m_lastTempo = m_currentTempo;
     std::cout << "Tempo Change QStamp: " << qstamp_relative_to_measure_start << std::endl;
@@ -1009,11 +1015,11 @@ void GenerateTimemapFunctor::AddTimemapEntry(const Object *object)
         double scoreTimeEnd = m_scoreTimeOffset + interface->GetScoreTimeOffset();
 
         // DEBUG:
-        std::cout << "[*] realTimeStart: " << realTimeStart << "\n";
-        std::cout << "realTimeEnd: " << realTimeEnd << "\n";
-        std::cout << "scoreTimeStart: " << scoreTimeStart << "\n";
-        std::cout << "scoreTimeEnd: " << scoreTimeEnd << "\n";
-        std::cout << "[*]\n" << std::endl;
+        std::cout << "[*] realTimeStart: " << realTimeStart << "\t";
+        std::cout << "realTimeEnd: " << realTimeEnd << "\t";
+        std::cout << "scoreTimeStart: " << scoreTimeStart << "\t";
+        std::cout << "scoreTimeEnd: " << scoreTimeEnd << "\t";
+        std::cout << "[*]" << std::endl;
 
         bool isRest = (object->Is(REST));
 
