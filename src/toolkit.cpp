@@ -1790,6 +1790,16 @@ int Toolkit::GetPageCount()
     return m_doc.GetPageCount();
 }
 
+std::vector<std::string> Toolkit::GetNoteIdsFromPage(int pageIdx)
+{
+    return m_doc.GetNoteIdsFromPage(pageIdx);
+}
+
+std::vector<std::string> Toolkit::GetSystemIdsFromPage(int pageIdx)
+{
+    return m_doc.GetSystemIdsFromPage(pageIdx);
+}
+
 std::string Toolkit::GetDescriptiveFeatures(const std::string &options)
 {
     // For now do not handle any option

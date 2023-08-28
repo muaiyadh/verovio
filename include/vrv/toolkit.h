@@ -195,6 +195,24 @@ public:
      */
     int GetPageCount();
 
+    /**
+     * Return all Note IDs on a given page.
+     * 
+     * @param pageIdx The page index (1-based)
+     * 
+     * @return A vector of Note IDs
+     */
+    std::vector<std::string> GetNoteIdsFromPage(int pageIdx);
+    
+    /**
+     * Return all System IDs on a given page.
+     * 
+     * @param pageIdx The page index (1-based)
+     * 
+     * @return A vector of System IDs
+     */
+    std::vector<std::string> GetSystemIdsFromPage(int pageIdx);
+
     ///@}
 
     /**

@@ -142,6 +142,16 @@ public:
     int GetPageCount() const;
 
     /**
+     *  Get the IDs of all notes in certain page. (page index is 1-based)
+     */
+    std::vector<std::string> GetNoteIdsFromPage(int pageIdx);
+
+    /**
+     * Get the IDs of all systems in certain page. (page index is 1-based)
+     */
+    std::vector<std::string> GetSystemIdsFromPage(int pageIdx);
+
+    /**
      * Return true if the MIDI generation is already done
      */
     bool GetMidiExportDone() const;

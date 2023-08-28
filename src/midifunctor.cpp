@@ -140,9 +140,9 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
         }
         incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
         double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
-        std::cout << "[-] InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
-        std::cout << "Current Tempo: " << NEW_currentTempo << std::endl;
-        std::cout << "[-] End InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
+        ///std::cout << "[-] InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
+        ///std::cout << "Current Tempo: " << NEW_currentTempo << std::endl;
+        ///std::cout << "[-] End InitOnsetOffsetFunctor::VisitLayerElement" << std::endl;
 
         // LogDebug("Note Alignment Duration %f - Dur %d - Diatonic Pitch %d - Track %d", GetAlignmentDuration(),
         // note->GetNoteOrChordDur(element), note->GetDiatonicPitch(), *midiTrack);
@@ -265,7 +265,7 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitMeasureEnd(Measure *measure)
     if (tempo > 0)
         m_currentRealTimeSeconds += (scoreTimeIncrement - m_lastTempoChangeQStamp) * 60.0 / tempo;
     else
-        std::cout << "[-*!*-]\n[-*!*-]\n[-*!*-] WARNING: Tempo is 0.0\n[-*!*-]\n[-*!*-]\n[-*!*-]" << std::endl;
+        ///std::cout << "[-*!*-]\n[-*!*-]\n[-*!*-] WARNING: Tempo is 0.0\n[-*!*-]\n[-*!*-]\n[-*!*-]" << std::endl;
     if (isnan(m_currentRealTimeSeconds))
         m_currentRealTimeSeconds = 0.0;
     m_lastTempoChangeQStamp = 0;
@@ -273,13 +273,13 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitMeasureEnd(Measure *measure)
 
 
     // DEBUG: Print ALL details of this class
-    std::cout << "[*] InitMaxMeasureDurationFunctor::VisitMeasureEnd" << std::endl;
-    std::cout << "Current Tempo: " << m_currentTempo << std::endl;
-    std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
-    std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
-    std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
-    std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
-    std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitMeasureEnd\n" << std::endl;
+    ///std::cout << "[*] InitMaxMeasureDurationFunctor::VisitMeasureEnd" << std::endl;
+    ///std::cout << "Current Tempo: " << m_currentTempo << std::endl;
+    ///std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
+    ///std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
+    ///std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
+    ///std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
+    ///std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitMeasureEnd\n" << std::endl;
 
     return FUNCTOR_CONTINUE;
 }
@@ -306,12 +306,12 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitTempo(Tempo *tempo)
     }
 
     // DEBUG: Print ALL details of this class
-    std::cout << "[*] InitMaxMeasureDurationFunctor::VisitTempo" << std::endl;
-    std::cout << "Current Tempo: " << m_currentTempo << std::endl;
-    std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
-    std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
-    std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
-    std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
+    ///std::cout << "[*] InitMaxMeasureDurationFunctor::VisitTempo" << std::endl;
+    ///std::cout << "Current Tempo: " << m_currentTempo << std::endl;
+    ///std::cout << "Tempo Adjustment: " << m_tempoAdjustment << std::endl;
+    ///std::cout << "Multi Rest Factor: " << m_multiRestFactor << std::endl;
+    ///std::cout << "Current Score Time: " << m_currentScoreTime << std::endl;
+    ///std::cout << "Current Real Time Seconds: " << m_currentRealTimeSeconds << std::endl;
     if (m_currentMeasure)
         m_currentMeasure->AddTempoChange(tempo);
     float qstamp_relative_to_measure_start = tempo->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() * m_multiRestFactor * DURATION_4 / DUR_MAX;
@@ -319,8 +319,8 @@ FunctorCode InitMaxMeasureDurationFunctor::VisitTempo(Tempo *tempo)
         m_currentRealTimeSeconds += (qstamp_relative_to_measure_start - m_lastTempoChangeQStamp) * 60.0 / m_lastTempo;
     m_lastTempoChangeQStamp = qstamp_relative_to_measure_start;
     m_lastTempo = m_currentTempo;
-    std::cout << "Tempo Change QStamp: " << qstamp_relative_to_measure_start << std::endl;
-    std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitTempo\n" << std::endl;
+    ///std::cout << "Tempo Change QStamp: " << qstamp_relative_to_measure_start << std::endl;
+    ///std::cout << "[*] End InitMaxMeasureDurationFunctor::VisitTempo\n" << std::endl;
 
     return FUNCTOR_CONTINUE;
 }
@@ -615,7 +615,7 @@ FunctorCode GenerateMIDIFunctor::VisitMeasure(const Measure *measure)
     // Here we need to update the m_totalTime from the starting time of the measure.
     m_totalTime = measure->GetLastTimeOffset();
     std::vector<Tempo *> tempoChanges = measure->GetTempoChanges();
-    std::cout << "Measure has " << tempoChanges.size() << " tempo changes." << std::endl;
+    ///std::cout << "Measure has " << tempoChanges.size() << " tempo changes." << std::endl;
     if (tempoChanges.size() > 0) {
         m_currentTempo = measure->GetCurrentTempo();
         for (const auto &tempoChange : tempoChanges) {
@@ -1015,11 +1015,11 @@ void GenerateTimemapFunctor::AddTimemapEntry(const Object *object)
         double scoreTimeEnd = m_scoreTimeOffset + interface->GetScoreTimeOffset();
 
         // DEBUG:
-        std::cout << "[*] realTimeStart: " << realTimeStart << "\t";
-        std::cout << "realTimeEnd: " << realTimeEnd << "\t";
-        std::cout << "scoreTimeStart: " << scoreTimeStart << "\t";
-        std::cout << "scoreTimeEnd: " << scoreTimeEnd << "\t";
-        std::cout << "[*]" << std::endl;
+        ///std::cout << "[*] realTimeStart: " << realTimeStart << "\t";
+        ///std::cout << "realTimeEnd: " << realTimeEnd << "\t";
+        ///std::cout << "scoreTimeStart: " << scoreTimeStart << "\t";
+        ///std::cout << "scoreTimeEnd: " << scoreTimeEnd << "\t";
+        ///std::cout << "[*]" << std::endl;
 
         bool isRest = (object->Is(REST));
 

@@ -1474,6 +1474,54 @@ int Doc::GetPageCount() const
     return ((pages) ? pages->GetChildCount() : 0);
 }
 
+std::vector<std::string> Doc::GetNoteIdsFromPage(int pageIdx)
+{
+    pageIdx--;
+    if (pageIdx < 0)
+    {
+        LogWarning("Page index %d is out of bounds. (Page index is 1-based)", pageIdx + 1);
+        return std::vector<std::string>();
+    }
+    Pages *pages = this->GetPages();
+    assert(pages);
+
+    std::vector<std::string> noteIds;
+    Page *page = vrv_cast<Page *>(pages->GetChild(pageIdx));
+    assert(page);
+
+    ListOfObjects objects = page->FindAllDescendantsByType(NOTE);
+    for (const auto object : objects) {
+        Note *note = vrv_cast<Note *>(object);
+        assert(note);
+        noteIds.push_back(note->GetID());
+    }
+    return noteIds;
+}
+
+std::vector<std::string> Doc::GetSystemIdsFromPage(int pageIdx)
+{
+    pageIdx--;
+    if (pageIdx < 0)
+    {
+        LogWarning("Page index %d is out of bounds. (Page index is 1-based)", pageIdx + 1);
+        return std::vector<std::string>();
+    }
+    Pages *pages = this->GetPages();
+    assert(pages);
+
+    std::vector<std::string> systemIds;
+    Page *page = vrv_cast<Page *>(pages->GetChild(pageIdx));
+    assert(page);
+
+    ListOfObjects objects = page->FindAllDescendantsByType(SYSTEM);
+    for (const auto object : objects) {
+        System *system = vrv_cast<System *>(object);
+        assert(system);
+        systemIds.push_back(system->GetID());
+    }
+    return systemIds;
+}
+
 int Doc::GetGlyphHeight(char32_t code, int staffSize, bool graceSize) const
 {
     int x, y, w, h;
