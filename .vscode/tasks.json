@@ -10,13 +10,17 @@
 			"command": "cmake",
 			"args": [
 				"${workspaceRoot}/cmake",
-				"-DNO_HUMDRUM_SUPPORT=ON"
+				"-DNO_HUMDRUM_SUPPORT=ON",
+				"--fresh"
 			]
 		},
 		{
 			"label": "make",
 			"type": "shell",
 			"command": "make",
+			"args": [
+				"-j8"
+			],
 			"options": {
 				"cwd": "${workspaceRoot}/tools"
 			},

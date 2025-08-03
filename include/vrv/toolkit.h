@@ -202,7 +202,7 @@ public:
      * 
      * @return A vector of Note IDs
      */
-    std::vector<std::string> GetNoteIdsFromPage(int pageIdx);
+    std::vector<std::string> GetNoteIdsFromPage(int pageIdx) { return m_doc.GetNoteIdsFromPage(pageIdx); }
     
     /**
      * Return all System IDs on a given page.
@@ -211,7 +211,39 @@ public:
      * 
      * @return A vector of System IDs
      */
-    std::vector<std::string> GetSystemIdsFromPage(int pageIdx);
+    std::vector<std::string> GetSystemIdsFromPage(int pageIdx) { return m_doc.GetSystemIdsFromPage(pageIdx); }
+
+    /**
+     * Get the Y position of a note's staff (in pixels).
+     * The Y position starts from the bottom of the page.
+     * 
+     * @param noteId The note ID
+     * 
+     * @return The Y position of the note's staff
+     */
+    int GetNoteStaffTop(const std::string &noteId) { return m_doc.GetNoteStaffTop(noteId); }
+
+    /**
+     * Get the staff height (in pixels) of a note's staff.
+     * 
+     * @param noteId The note ID
+     * 
+     * @return The staff height of the note's staff
+     */
+    int GetNoteStaffHeight(const std::string &noteId) { return m_doc.GetNoteStaffHeight(noteId); }
+
+    /**
+     * Get the distance between each half-step (in pixels) between notes on a staff (based on a note ID).
+     * 
+     * @param noteId The note ID
+     * 
+     * @return The distance between each half-step (in pixels)
+     */
+    int GetNoteStaffStep(const std::string &noteId){ return m_doc.GetNoteStaffStep(noteId); }
+    
+    // Get a map of MapOfOctavedPitchAccid, where score time (in quarter notes) is the key.
+    // i.e. time:MapOfOctavedPitchAccid
+    MapOfTimedAccidLists GetAccidentalsMaps() { return m_doc.GetAccidMap(); };
 
     ///@}
 

@@ -135,7 +135,7 @@ KeySig *ScoreDefElement::GetKeySig()
 const KeySig *ScoreDefElement::GetKeySig() const
 {
     // Always check if HasKeySigInfo() is true before asking for it
-    const KeySig *keySig = vrv_cast<const KeySig *>(this->FindDescendantByType(KEYSIG, 1));
+    const KeySig *keySig = vrv_cast<const KeySig *>(this->FindDescendantByType(KEYSIG));
     assert(keySig);
     return keySig;
 }

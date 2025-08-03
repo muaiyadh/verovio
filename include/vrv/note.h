@@ -124,6 +124,16 @@ public:
     ///@}
 
     /**
+     * @name Get written accidental
+     */
+    data_ACCIDENTAL_WRITTEN GetWrittenAccidental() const;
+
+    /**
+     * @name Get gestural accidental
+     */
+    data_ACCIDENTAL_GESTURAL GetGesturalAccidental() const;
+
+    /**
      * @name Setter and getter for the drawing staff loc.
      * This is set by the CalcAlignmentPitchPosFunctor.
      */

@@ -22,8 +22,8 @@
 #ifndef _WIN32
 #include <dirent.h>
 #else
-#include "win_dirent.h"
-#include "win_time.h"
+#include "win32/win_dirent.h"
+#include "win32/win_time.h"
 #endif
 
 //----------------------------------------------------------------------------
@@ -54,14 +54,14 @@
 
 #define STRING_FORMAT_MAX_LEN 2048
 
+/** Global for LogElapsedTimeXXX functions (debugging purposes) */
+
 namespace vrv {
+//struct timeval start,end;
 
 //----------------------------------------------------------------------------
 // Logging related methods
 //----------------------------------------------------------------------------
-
-/** Global for LogElapsedTimeXXX functions (debugging purposes) */
-struct timeval start;
 
 /** For controlling the log level - warning level enabled by default */
 LogLevel logLevel = LOG_WARNING;
@@ -70,21 +70,6 @@ LogLevel logLevel = LOG_WARNING;
 bool loggingToBuffer = false;
 
 std::vector<std::string> logBuffer;
-
-void LogElapsedTimeStart()
-{
-    gettimeofday(&start, NULL);
-}
-
-void LogElapsedTimeEnd(const char *msg)
-{
-    double elapsedTime;
-    struct timeval end;
-    gettimeofday(&end, NULL);
-    elapsedTime = (end.tv_sec - start.tv_sec) * 1000.0; // sec to ms
-    elapsedTime += (end.tv_usec - start.tv_usec) / 1000.0; // us to ms
-    LogInfo("Elapsed time (%s): %.3fs", msg, elapsedTime / 1000);
-}
 
 void LogDebug(const char *fmt, ...)
 {

@@ -214,6 +214,24 @@ const Accid *Note::GetDrawingAccid() const
     return vrv_cast<const Accid *>(this->FindDescendantByType(ACCID));
 }
 
+data_ACCIDENTAL_WRITTEN Note::GetWrittenAccidental() const
+{
+    const Accid *accid = this->GetDrawingAccid();
+    if (accid) {
+        return accid->GetAccid();
+    }
+    return ACCIDENTAL_WRITTEN_NONE;
+}
+
+data_ACCIDENTAL_GESTURAL Note::GetGesturalAccidental() const
+{
+    const Accid *accid = this->GetDrawingAccid();
+    if (accid) {
+        return accid->GetAccidGes();
+    }
+    return ACCIDENTAL_GESTURAL_NONE;
+}
+
 bool Note::HasLedgerLines(int &linesAbove, int &linesBelow, const Staff *staff) const
 {
     if (!staff) {
@@ -683,7 +701,7 @@ int Note::GetMIDIPitch(const int shift) const
     }
 
     // Apply shift, i.e. from transposition instruments
-    return pitch + shift;
+    return pitch+shift;
 }
 
 int Note::GetPitchClass() const
@@ -703,7 +721,6 @@ int Note::GetPitchClass() const
 int Note::GetChromaticAlteration() const
 {
     const Accid *accid = this->GetDrawingAccid();
-
     if (accid) {
         return TransPitch::GetChromaticAlteration(accid->GetAccidGes(), accid->GetAccid());
     }

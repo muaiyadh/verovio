@@ -50,13 +50,34 @@ InitOnsetOffsetFunctor::InitOnsetOffsetFunctor() : Functor()
     m_currentTempo = MIDI_TEMPO;
 }
 
+double getCurrentTempo(double qstamp, const std::vector<Tempo *> &m_tempoChanges, double prev_tempo)
+{
+    double tempo = prev_tempo;
+    for (auto &tempoChange : m_tempoChanges) {
+        double tempoChangeQStamp = tempoChange->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() / (DUR_MAX / DURATION_4);
+        //std::cout << "[+] Tempo of value: " << tempoChange->GetMidiBpm() << "\t occurs at q_time " << tempoChangeQStamp << std::endl;
+        if (tempoChangeQStamp > qstamp) {
+            break;
+        }
+        if (tempoChange->HasMidiBpm()) {
+            tempo = tempoChange->GetMidiBpm();
+        }
+        else if (tempoChange->HasMm()) {
+            tempo = Tempo::CalcTempo(tempoChange);
+        }
+    }
+    return tempo;
+}
+
 FunctorCode InitOnsetOffsetFunctor::VisitChordEnd(Chord *chord)
 {
     LayerElement *element = chord->ThisOrSameasLink();
 
     double incrementScoreTime = element->GetAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
     incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
-    double realTimeIncrementSeconds = incrementScoreTime * 60.0 / m_currentTempo;
+
+    double NEW_currentTempo = getCurrentTempo(m_currentScoreTime, m_tempoChanges, m_currentTempo);
+    double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
 
     m_currentScoreTime += incrementScoreTime;
     m_currentRealTimeSeconds += realTimeIncrementSeconds;
@@ -75,24 +96,6 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayer(Layer *layer)
     return FUNCTOR_CONTINUE;
 }
 
-double getCurrentTempo(double qstamp, const std::vector<Tempo *> &m_tempoChanges, double prev_tempo)
-{
-    double tempo = prev_tempo;
-    for (auto &tempoChange : m_tempoChanges) {
-        double tempoChangeQStamp = tempoChange->GetTimePointInterface()->GetStart()->GetAlignment()->GetTime() / (DUR_MAX / DURATION_4);
-        if (tempoChangeQStamp > qstamp) {
-            break;
-        }
-        if (tempoChange->HasMidiBpm()) {
-            tempo = tempoChange->GetMidiBpm();
-        }
-        else if (tempoChange->HasMm()) {
-            tempo = Tempo::CalcTempo(tempoChange);
-        }
-    }
-    return tempo;
-}
-
 FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement)
 {
     if (layerElement->IsScoreDefElement()) return FUNCTOR_SIBLINGS;
@@ -101,6 +104,8 @@ FunctorCode InitOnsetOffsetFunctor::VisitLayerElement(LayerElement *layerElement
     double incrementScoreTime;
 
     double NEW_currentTempo = getCurrentTempo(m_currentScoreTime, m_tempoChanges, m_currentTempo);
+    //double NEW_currentTempo = m_currentTempo;
+    //std::cout << "[*] VisitLayerElement --- Found Tempo: " << NEW_currentTempo << "\t at q_time: " << m_currentScoreTime << std::endl;
 
     if (element->Is(REST) || element->Is(SPACE)) {
         incrementScoreTime = element->GetAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
@@ -208,7 +213,9 @@ FunctorCode InitOnsetOffsetFunctor::VisitTabGrpEnd(TabGrp *tabGrp)
 
     double incrementScoreTime = element->GetAlignmentDuration(m_currentMensur, m_currentMeterSig, true, m_notationType);
     incrementScoreTime = incrementScoreTime / (DUR_MAX / DURATION_4);
-    double realTimeIncrementSeconds = incrementScoreTime * 60.0 / m_currentTempo;
+
+    double NEW_currentTempo = getCurrentTempo(m_currentScoreTime, m_tempoChanges, m_currentTempo);
+    double realTimeIncrementSeconds = incrementScoreTime * 60.0 / NEW_currentTempo;
 
     m_currentScoreTime += incrementScoreTime;
     m_currentRealTimeSeconds += realTimeIncrementSeconds;
@@ -829,11 +836,11 @@ FunctorCode GenerateMIDIFunctor::VisitScoreDef(const ScoreDef *scoreDef)
         m_midiFile->addEvent(m_midiTrack, midiEvent);
     }
     // set MIDI key signature
-    if (scoreDef->HasKeySigInfo()) {
+    if (scoreDef->HasKeySigInfo(UNLIMITED_DEPTH)) {
         const KeySig *keySig = vrv_cast<const KeySig *>(scoreDef->GetKeySig());
         if (keySig && keySig->HasSig()) {
-            // m_midiFile->addKeySignature(
-            //     m_midiTrack, currentTick, keySig->GetFifthsInt(), (keySig->GetMode() == MODE_minor));
+            m_midiFile->addKeySignature(
+                m_midiTrack, currentTick, keySig->GetFifthsInt(), (keySig->GetMode() == MODE_minor));
         }
     }
     // set MIDI time signature

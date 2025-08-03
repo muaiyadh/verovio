@@ -143,9 +143,6 @@ extern bool loggingToBuffer;
  * ... Do something
  * LogElapsedTimeEnd("name of the operation");
  */
-extern struct timeval start;
-void LogElapsedTimeStart();
-void LogElapsedTimeEnd(const char *msg = "unspecified operation");
 
 //----------------------------------------------------------------------------
 // Notation type checks

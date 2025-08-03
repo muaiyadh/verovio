@@ -14,6 +14,7 @@
 
 //----------------------------------------------------------------------------
 
+#include "accidsfunctor.h"
 #include "alignfunctor.h"
 #include "barline.h"
 #include "beatrpt.h"
@@ -1520,6 +1521,101 @@ std::vector<std::string> Doc::GetSystemIdsFromPage(int pageIdx)
         systemIds.push_back(system->GetID());
     }
     return systemIds;
+}
+
+int Doc::GetNoteStaffTop(const std::string &noteId)
+{
+    Note *note = vrv_cast<Note *>(this->FindDescendantByID(noteId));
+    assert(note);
+    Staff *staff = vrv_cast<Staff *>(note->GetAncestorStaff(RESOLVE_CROSS_STAFF));
+    assert(staff);
+    return staff->GetDrawingY();
+}
+
+int Doc::GetNoteStaffHeight(const std::string &noteId)
+{
+    Note *note = vrv_cast<Note *>(this->FindDescendantByID(noteId));
+    assert(note);
+    Staff *staff = vrv_cast<Staff *>(note->GetAncestorStaff(RESOLVE_CROSS_STAFF));
+    assert(staff);
+    return staff->GetAlignment()->GetStaffHeight();
+}
+
+int Doc::GetNoteStaffStep(const std::string &noteId)
+{
+    Note *note = vrv_cast<Note *>(this->FindDescendantByID(noteId));
+    assert(note);
+    Staff *staff = vrv_cast<Staff *>(note->GetAncestorStaff(RESOLVE_CROSS_STAFF));
+    assert(staff);
+    return this->GetDrawingUnit(staff->m_drawingStaffSize);
+}
+
+MapOfTimedAccidLists Doc::GetAccidMap()
+{   
+    // This is the easiest way to make sure Verovio does everything it needs:
+    // render output to a useless MIDI object
+    smf::MidiFile outputfile;
+    outputfile.absoluteTicks();
+    this->ExportMIDI(&outputfile);
+    outputfile.sortTracks();
+
+
+    MapOfTimedAccidLists accidMap;
+    accidMap.clear();
+    // Calculate the accidentals map for each change (new measure, note with accid, key sig change)
+    AccidsFunctor accidsfunctor;
+
+
+    // We need to populate processing lists for processing the document by Layer (by Verse will not be used)
+    InitProcessingListsFunctor initProcessingLists;
+
+    // We first fill a tree of int with [staff/layer] and [staff/layer/verse] numbers (@n) to be processed
+    this->Process(initProcessingLists);
+    const IntTree &layerTree = initProcessingLists.GetLayerTree();
+
+
+    IntTree_t::const_iterator staves;
+    IntTree_t::const_iterator layers;
+
+    // Process notes and chords, rests, spaces layer by layer
+    // track 0 (included by default) is reserved for meta messages common to all tracks
+    Filters filters;
+    ScoreDef *currentScoreDef = this->GetCurrentScoreDef();
+
+    for (staves = layerTree.child.begin(); staves != layerTree.child.end(); ++staves) {
+        if (StaffDef *staffDef = currentScoreDef->GetStaffDef(staves->first)) {
+            // get key signature
+            KeySig *keySig = vrv_cast<KeySig *>(staffDef->FindDescendantByType(KEYSIG));
+            if (!keySig && (currentScoreDef->HasKeySigInfo())) {
+                keySig = vrv_cast<KeySig *>(currentScoreDef->GetKeySig());
+            }
+            if (keySig && keySig->HasSig()) {
+                MapOfOctavedPitchAccid keySigAccids;
+                keySigAccids.clear();
+                keySig->FillMap(keySigAccids);
+                accidMap[0.0] = keySigAccids;
+                accidsfunctor.SetLastKeySig(keySig);
+                accidsfunctor.SetLastMapOfPitchAccid(keySigAccids);
+            }
+        }
+    }
+
+    accidsfunctor.SetAccidMaps(accidMap);
+    this->Process(accidsfunctor);
+    accidMap = accidsfunctor.GetAccidMaps();
+
+    // const char* AccidName[] = { "NONE", "s", "f", "ss", "x", "ff", "xs", "sx", "ts", "tf", "n", "nf", "ns", "su", "sd", "fu", "fd", "nu", "nd", "xu", "xd", "ffu", "ffd", "1qf", "3qf", "1qs", "3qs", "bms", "kms", "bs", "ks", "kf", "bf", "kmf", "bmf", "koron", "sori", "MAX" };
+
+    // // Print the maps
+    // for (auto& [time, map] : accidMap) {
+    //     printf("*** *** *** Time: %f *** *** ***\n", time);
+    //     for (auto& [pitch, accid] : map) {
+    //         printf("Pitch: %d, Accid: %s\n", pitch, AccidName[accid]);
+    //     }
+    // }
+
+    return accidMap;
+
 }
 
 int Doc::GetGlyphHeight(char32_t code, int staffSize, bool graceSize) const

@@ -152,6 +152,28 @@ public:
     std::vector<std::string> GetSystemIdsFromPage(int pageIdx);
 
     /**
+     * Get the Y position of a note's staff (in pixels) in certain page.
+     * The Y position starts from the bottom of the page.
+     */
+    int GetNoteStaffTop(const std::string &noteId);
+
+    /**
+     * Get the staff height (in pixels) of a note in certain page.
+     */
+    int GetNoteStaffHeight(const std::string &noteId);
+
+    /**
+     * Get the distance between each half-step (in pixels) between notes on a staff (based on a note ID).
+     */
+    int GetNoteStaffStep(const std::string &noteId);
+
+    /*
+     * Get the key signature changes throughout the piece.
+     * The actual setting will be in VisitScoreDef and VisitNote
+     */
+    MapOfTimedAccidLists GetAccidMap();
+
+    /**
      * Return true if the MIDI generation is already done
      */
     bool GetMidiExportDone() const;
@@ -647,6 +669,9 @@ private:
 
     /** Facsimile information */
     Facsimile *m_facsimile;
+
+    // Note accidentals throughout the piece
+    MapOfTimedAccidLists m_accidentalsMaps;
 };
 
 } // namespace vrv
